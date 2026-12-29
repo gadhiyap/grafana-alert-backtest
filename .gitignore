@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+.venv/
+build/
+dist/
+demo/data/
+demo/terraform/*/.terraform/
+demo/terraform/*/terraform.tfstate*
+demo/terraform/*/*.tfplan
+tests/grafana/data/

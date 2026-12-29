@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grafana-alert-backtest"
+version = "0.1.0"
+description = "Replay a Grafana alert rule change over past metrics and past incidents before you merge it"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+grafana-alert-backtest = "grafana_alert_backtest.cli:main"
+
+[tool.setuptools]
+packages = ["grafana_alert_backtest"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4"]
+ignore = ["B905"]
