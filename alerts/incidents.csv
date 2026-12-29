@@ -1,0 +1,6 @@
+name,start,end,rules
+Payment provider outage,2026-12-03T10:12:00Z,2026-12-03T10:58:00Z,Checkout errors
+Slow leak of failed payments,2026-12-06T14:00:00Z,2026-12-06T20:00:00Z,Checkout errors
+Database failover,2026-12-08T03:30:00Z,2026-12-08T03:52:00Z,Checkout latency
+Slow checkout after a release,2026-12-10T16:05:00Z,2026-12-10T17:20:00Z,Checkout latency
+Email worker out of memory,2026-12-12T22:40:00Z,2026-12-12T23:35:00Z,Email queue

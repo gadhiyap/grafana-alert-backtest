@@ -1,0 +1,56 @@
+# Temporary: runs examples/pull-request.yml against the demo Grafana, on this pull request only.
+name: Alert backtest
+
+on:
+  pull_request:
+    paths: ["alerts/**"]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    env:
+      GRAFANA_URL: http://localhost:3000
+      GRAFANA_AUTH: admin:admin # the demo Grafana, which only exists inside this job
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Set up a Grafana that has the old rules
+        run: |
+          mkdir -p demo/data && python3 demo/generate.py > demo/data/metrics.om
+          docker compose --profile grafana up -d --wait grafana
+          cp alerts/main.tf new.tf
+          cp demo/terraform/before/main.tf alerts/main.tf
+          terraform -chdir=alerts init -input=false
+          terraform -chdir=alerts apply -input=false -auto-approve
+          mv new.tf alerts/main.tf
+
+      # From here on, the steps are the ones in the example.
+      - name: Plan
+        working-directory: alerts
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -lock=false -out=plan.out
+          terraform show -json plan.out > plan.json
+
+      - name: Backtest
+        id: backtest
+        run: |
+          pipx install .
+          grafana-alert-backtest alerts/plan.json --grafana-url "$GRAFANA_URL" \
+            --from 2026-12-01T06:00:00Z --to 2026-12-15T00:00:00Z \
+            --incidents alerts/incidents.csv --format markdown --check > report.md
+
+      - name: Comment
+        if: always() && steps.backtest.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment ${{ github.event.pull_request.number }} --edit-last --create-if-none --body-file report.md
