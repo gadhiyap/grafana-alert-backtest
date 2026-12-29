@@ -81,7 +81,7 @@ resource "grafana_rule_group" "shop" {
     uid           = "checkout-latency"
     name          = "Checkout latency"
     condition     = "B"
-    for           = "15m" # It paged almost every night.
+    for           = "18m" # Longer than the nightly job, shorter than a real incident.
     no_data_state = "NoData"
     annotations   = { summary = "Checkout is slow" }
 
@@ -106,7 +106,7 @@ resource "grafana_rule_group" "shop" {
         refId      = "B"
         type       = "threshold"
         expression = "A"
-        conditions = [{ evaluator = { type = "gt", params = [1] } }]
+        conditions = [{ evaluator = { type = "gt", params = [0.5] } }]
       })
       relative_time_range {
         from = 0
