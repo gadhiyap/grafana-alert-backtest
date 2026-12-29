@@ -77,5 +77,6 @@ class Plans(unittest.TestCase):
         self.assertIn("not known until apply", change.problem)
 
     def test_not_a_plan(self):
-        with self.assertRaisesRegex(ValueError, "terraform show -json"):
-            read_plan("{}")
+        for text in ("{}", "[]", "", "PK\x03\x04"):
+            with self.assertRaisesRegex(ValueError, "terraform show -json", msg=text):
+                read_plan(text)

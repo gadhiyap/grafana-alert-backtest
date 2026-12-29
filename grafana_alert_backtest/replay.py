@@ -66,6 +66,7 @@ class ReducedRange:
     def __init__(self, step, query, reduce, ticks, interval, source):
         if reduce.mode == "replaceNN":
             raise NotReplayable("replacing non-numeric values in a range query is not supported")
+        query = f"({query}\n)"  # on its own line, in case the query ends in a comment
         resolution = self._resolution(step, interval)
         length = step.range_from - step.range_to
         # Half a step more, so that the first point is inside whether or not the start counts.
@@ -91,13 +92,13 @@ class ReducedRange:
             keep(latest if reduce.name == "last" else fetch(self.FUNCTIONS[reduce.name], query))
             if reduce.name in ("min", "max", "median"):
                 # These skip NaN in Prometheus. In Grafana one NaN makes the result NaN.
-                with_nan = fetch("count_over_time({}) * NaN", f"({query}) != ({query})")
+                with_nan = fetch("count_over_time({}) * NaN", f"{query} != {query}")
                 keep(with_nan)
         else:
             # A window with nothing but NaN sums up to 0. Any other reducer gives null.
             nothing = 0.0 if reduce.name in ("sum", "count") else None
             keep({labels: dict.fromkeys(points, nothing) for labels, points in latest.items()})
-            keep(fetch(self.FUNCTIONS[reduce.name], f"({query}) and abs({query}) < Inf"))
+            keep(fetch(self.FUNCTIONS[reduce.name], f"{query} and abs{query} < Inf"))
 
         self.by_tick = {tick: [] for tick in ticks}
         for (labels, tick), value in values.items():

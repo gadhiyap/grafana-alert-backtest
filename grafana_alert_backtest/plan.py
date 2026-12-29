@@ -126,9 +126,12 @@ def _pair(old_rules, new_rules):
 
 def read_plan(text):
     """Return a RuleChange for every Grafana alert rule in the plan."""
-    plan = json.loads(text)
-    if "resource_changes" not in plan:
-        raise ValueError("no resource_changes in this file; make it with `terraform show -json plan.out`")
+    try:
+        plan = json.loads(text)
+    except json.JSONDecodeError:
+        plan = None
+    if not isinstance(plan, dict) or "resource_changes" not in plan:
+        raise ValueError("this is not a Terraform plan in JSON; make one with `terraform show -json plan.out`")
 
     changes = []
     for resource in plan["resource_changes"]:
