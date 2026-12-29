@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -t . -s tests
+      - run: pip install . && cd / && grafana-alert-backtest --version
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: pipx run ruff==0.16.9 check .
+      - run: pipx run ruff==0.16.9 format --check .
+
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: The demo gives the result in demo/expected.txt
+        run: demo/run.sh | diff demo/expected.txt -
+      - name: Losing an incident fails the check
+        run: "! demo/run.sh --check"
+
+  compare-with-grafana:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tests/grafana/compare.py --keep
+      - run: python3 tests/grafana/live.py

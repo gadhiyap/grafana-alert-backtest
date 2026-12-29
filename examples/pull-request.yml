@@ -1,0 +1,50 @@
+# Puts the backtest on every pull request that changes the alerts.
+#
+# Copy this to .github/workflows/ and change the paths and the Grafana address.
+# It needs one secret, GRAFANA_AUTH: a Grafana service account token that may read the alert
+# rules and query the data sources. Pull requests from forks do not get secrets, so it only
+# works for branches of your own repository.
+name: Alert backtest
+
+on:
+  pull_request:
+    paths: ["alerts/**"]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    env:
+      GRAFANA_URL: https://grafana.example.com
+      GRAFANA_AUTH: ${{ secrets.GRAFANA_AUTH }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Plan
+        working-directory: alerts
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -lock=false -out=plan.out
+          terraform show -json plan.out > plan.json
+
+      - name: Backtest
+        id: backtest
+        # Leave out --check to report without blocking the merge.
+        run: |
+          pipx install git+https://github.com/gadhiyap/grafana-alert-backtest
+          grafana-alert-backtest alerts/plan.json --grafana-url "$GRAFANA_URL" \
+            --incidents alerts/incidents.csv --format markdown --check > report.md
+
+      - name: Comment
+        if: always() && steps.backtest.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment ${{ github.event.pull_request.number }} --edit-last --create-if-none --body-file report.md
