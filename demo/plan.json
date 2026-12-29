@@ -1,0 +1,462 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "grafana_folder.shop",
+      "mode": "managed",
+      "type": "grafana_folder",
+      "name": "shop",
+      "provider_name": "registry.terraform.io/grafana/grafana",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "id": "1:shop",
+          "org_id": "1",
+          "parent_folder_uid": "",
+          "prevent_destroy_if_not_empty": false,
+          "title": "Shop",
+          "uid": "shop",
+          "url": "http://localhost:3000/dashboards/f/shop/shop"
+        },
+        "after": {
+          "id": "1:shop",
+          "org_id": "1",
+          "parent_folder_uid": "",
+          "prevent_destroy_if_not_empty": false,
+          "title": "Shop",
+          "uid": "shop",
+          "url": "http://localhost:3000/dashboards/f/shop/shop"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "grafana_rule_group.shop",
+      "mode": "managed",
+      "type": "grafana_rule_group",
+      "name": "shop",
+      "provider_name": "registry.terraform.io/grafana/grafana",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "disable_provenance": false,
+          "folder_uid": "shop",
+          "id": "1:shop:shop",
+          "interval_seconds": 60,
+          "name": "shop",
+          "org_id": "1",
+          "rule": [
+            {
+              "annotations": {
+                "summary": "Checkout requests are failing"
+              },
+              "condition": "B",
+              "data": [
+                {
+                  "datasource_uid": "prometheus",
+                  "model": "{\"expr\":\"sum(rate(http_requests_total{service=\\\"checkout\\\",code=\\\"500\\\"}[5m])) / sum(rate(http_requests_total{service=\\\"checkout\\\"}[5m]))\",\"instant\":true,\"refId\":\"A\"}",
+                  "query_type": "",
+                  "ref_id": "A",
+                  "relative_time_range": [
+                    {
+                      "from": 600,
+                      "to": 0
+                    }
+                  ]
+                },
+                {
+                  "datasource_uid": "__expr__",
+                  "model": "{\"conditions\":[{\"evaluator\":{\"params\":[0.05],\"type\":\"gt\"}}],\"expression\":\"A\",\"refId\":\"B\",\"type\":\"threshold\"}",
+                  "query_type": "",
+                  "ref_id": "B",
+                  "relative_time_range": [
+                    {
+                      "from": 0,
+                      "to": 0
+                    }
+                  ]
+                }
+              ],
+              "exec_err_state": "Alerting",
+              "for": "10m0s",
+              "is_paused": false,
+              "keep_firing_for": "",
+              "labels": {},
+              "missing_series_evals_to_resolve": 0,
+              "name": "Checkout errors",
+              "no_data_state": "NoData",
+              "notification_settings": [],
+              "record": [],
+              "uid": "checkout-errors"
+            },
+            {
+              "annotations": {
+                "summary": "Checkout is slow"
+              },
+              "condition": "B",
+              "data": [
+                {
+                  "datasource_uid": "prometheus",
+                  "model": "{\"expr\":\"histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{service=\\\"checkout\\\"}[5m])))\",\"instant\":true,\"refId\":\"A\"}",
+                  "query_type": "",
+                  "ref_id": "A",
+                  "relative_time_range": [
+                    {
+                      "from": 600,
+                      "to": 0
+                    }
+                  ]
+                },
+                {
+                  "datasource_uid": "__expr__",
+                  "model": "{\"conditions\":[{\"evaluator\":{\"params\":[0.5],\"type\":\"gt\"}}],\"expression\":\"A\",\"refId\":\"B\",\"type\":\"threshold\"}",
+                  "query_type": "",
+                  "ref_id": "B",
+                  "relative_time_range": [
+                    {
+                      "from": 0,
+                      "to": 0
+                    }
+                  ]
+                }
+              ],
+              "exec_err_state": "Alerting",
+              "for": "5m0s",
+              "is_paused": false,
+              "keep_firing_for": "",
+              "labels": {},
+              "missing_series_evals_to_resolve": 0,
+              "name": "Checkout latency",
+              "no_data_state": "NoData",
+              "notification_settings": [],
+              "record": [],
+              "uid": "checkout-latency"
+            },
+            {
+              "annotations": {
+                "summary": "Emails are waiting to be sent"
+              },
+              "condition": "B",
+              "data": [
+                {
+                  "datasource_uid": "prometheus",
+                  "model": "{\"expr\":\"email_queue_depth\",\"instant\":true,\"refId\":\"A\"}",
+                  "query_type": "",
+                  "ref_id": "A",
+                  "relative_time_range": [
+                    {
+                      "from": 600,
+                      "to": 0
+                    }
+                  ]
+                },
+                {
+                  "datasource_uid": "__expr__",
+                  "model": "{\"conditions\":[{\"evaluator\":{\"params\":[200],\"type\":\"gt\"}}],\"expression\":\"A\",\"refId\":\"B\",\"type\":\"threshold\"}",
+                  "query_type": "",
+                  "ref_id": "B",
+                  "relative_time_range": [
+                    {
+                      "from": 0,
+                      "to": 0
+                    }
+                  ]
+                }
+              ],
+              "exec_err_state": "Alerting",
+              "for": "10m0s",
+              "is_paused": false,
+              "keep_firing_for": "",
+              "labels": {},
+              "missing_series_evals_to_resolve": 0,
+              "name": "Email queue",
+              "no_data_state": "OK",
+              "notification_settings": [],
+              "record": [],
+              "uid": "email-queue"
+            }
+          ]
+        },
+        "after": {
+          "disable_provenance": false,
+          "folder_uid": "shop",
+          "id": "1:shop:shop",
+          "interval_seconds": 60,
+          "name": "shop",
+          "org_id": "1",
+          "rule": [
+            {
+              "annotations": {
+                "summary": "Checkout requests are failing"
+              },
+              "condition": "C",
+              "data": [
+                {
+                  "datasource_uid": "prometheus",
+                  "model": "{\"expr\":\"sum(rate(http_requests_total{service=\\\"checkout\\\",code=\\\"500\\\"}[5m])) / sum(rate(http_requests_total{service=\\\"checkout\\\"}[5m]))\",\"instant\":true,\"refId\":\"A\"}",
+                  "query_type": "",
+                  "ref_id": "A",
+                  "relative_time_range": [
+                    {
+                      "from": 600,
+                      "to": 0
+                    }
+                  ]
+                },
+                {
+                  "datasource_uid": "prometheus",
+                  "model": "{\"expr\":\"sum(rate(http_requests_total{service=\\\"checkout\\\",code=\\\"500\\\"}[1h])) / sum(rate(http_requests_total{service=\\\"checkout\\\"}[1h]))\",\"instant\":true,\"refId\":\"B\"}",
+                  "query_type": "",
+                  "ref_id": "B",
+                  "relative_time_range": [
+                    {
+                      "from": 600,
+                      "to": 0
+                    }
+                  ]
+                },
+                {
+                  "datasource_uid": "__expr__",
+                  "model": "{\"expression\":\"$A \\u003e 0.02 \\u0026\\u0026 $B \\u003e 0.02\",\"refId\":\"C\",\"type\":\"math\"}",
+                  "query_type": null,
+                  "ref_id": "C",
+                  "relative_time_range": [
+                    {
+                      "from": 0,
+                      "to": 0
+                    }
+                  ]
+                }
+              ],
+              "exec_err_state": "Alerting",
+              "for": "0s",
+              "is_paused": false,
+              "keep_firing_for": "",
+              "labels": {},
+              "missing_series_evals_to_resolve": 0,
+              "name": "Checkout errors",
+              "no_data_state": "NoData",
+              "notification_settings": [],
+              "record": [],
+              "uid": "checkout-errors"
+            },
+            {
+              "annotations": {
+                "summary": "Checkout is slow"
+              },
+              "condition": "B",
+              "data": [
+                {
+                  "datasource_uid": "prometheus",
+                  "model": "{\"expr\":\"histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{service=\\\"checkout\\\"}[5m])))\",\"instant\":true,\"refId\":\"A\"}",
+                  "query_type": "",
+                  "ref_id": "A",
+                  "relative_time_range": [
+                    {
+                      "from": 600,
+                      "to": 0
+                    }
+                  ]
+                },
+                {
+                  "datasource_uid": "__expr__",
+                  "model": "{\"conditions\":[{\"evaluator\":{\"params\":[1],\"type\":\"gt\"}}],\"expression\":\"A\",\"refId\":\"B\",\"type\":\"threshold\"}",
+                  "query_type": "",
+                  "ref_id": "B",
+                  "relative_time_range": [
+                    {
+                      "from": 0,
+                      "to": 0
+                    }
+                  ]
+                }
+              ],
+              "exec_err_state": "Alerting",
+              "for": "15m",
+              "is_paused": false,
+              "keep_firing_for": "",
+              "labels": {},
+              "missing_series_evals_to_resolve": 0,
+              "name": "Checkout latency",
+              "no_data_state": "NoData",
+              "notification_settings": [],
+              "record": [],
+              "uid": "checkout-latency"
+            },
+            {
+              "annotations": {
+                "summary": "Emails are waiting to be sent"
+              },
+              "condition": "B",
+              "data": [
+                {
+                  "datasource_uid": "prometheus",
+                  "model": "{\"expr\":\"email_queue_depth\",\"instant\":true,\"refId\":\"A\"}",
+                  "query_type": "",
+                  "ref_id": "A",
+                  "relative_time_range": [
+                    {
+                      "from": 600,
+                      "to": 0
+                    }
+                  ]
+                },
+                {
+                  "datasource_uid": "__expr__",
+                  "model": "{\"conditions\":[{\"evaluator\":{\"params\":[200],\"type\":\"gt\"}}],\"expression\":\"A\",\"refId\":\"B\",\"type\":\"threshold\"}",
+                  "query_type": "",
+                  "ref_id": "B",
+                  "relative_time_range": [
+                    {
+                      "from": 0,
+                      "to": 0
+                    }
+                  ]
+                }
+              ],
+              "exec_err_state": "Alerting",
+              "for": "10m0s",
+              "is_paused": false,
+              "keep_firing_for": "",
+              "labels": {},
+              "missing_series_evals_to_resolve": 0,
+              "name": "Email queue",
+              "no_data_state": "Alerting",
+              "notification_settings": [],
+              "record": [],
+              "uid": "email-queue"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "rule": [
+            {
+              "annotations": {},
+              "data": [
+                {
+                  "relative_time_range": [
+                    {}
+                  ]
+                },
+                {
+                  "relative_time_range": [
+                    {}
+                  ]
+                }
+              ],
+              "labels": {},
+              "notification_settings": [],
+              "record": []
+            },
+            {
+              "annotations": {},
+              "data": [
+                {
+                  "relative_time_range": [
+                    {}
+                  ]
+                },
+                {
+                  "relative_time_range": [
+                    {}
+                  ]
+                }
+              ],
+              "labels": {},
+              "notification_settings": [],
+              "record": []
+            },
+            {
+              "annotations": {},
+              "data": [
+                {
+                  "relative_time_range": [
+                    {}
+                  ]
+                },
+                {
+                  "relative_time_range": [
+                    {}
+                  ]
+                }
+              ],
+              "labels": {},
+              "notification_settings": [],
+              "record": []
+            }
+          ]
+        },
+        "after_sensitive": {
+          "rule": [
+            {
+              "annotations": {},
+              "data": [
+                {
+                  "relative_time_range": [
+                    {}
+                  ]
+                },
+                {
+                  "relative_time_range": [
+                    {}
+                  ]
+                },
+                {
+                  "relative_time_range": [
+                    {}
+                  ]
+                }
+              ],
+              "labels": {},
+              "notification_settings": [],
+              "record": []
+            },
+            {
+              "annotations": {},
+              "data": [
+                {
+                  "relative_time_range": [
+                    {}
+                  ]
+                },
+                {
+                  "relative_time_range": [
+                    {}
+                  ]
+                }
+              ],
+              "labels": {},
+              "notification_settings": [],
+              "record": []
+            },
+            {
+              "annotations": {},
+              "data": [
+                {
+                  "relative_time_range": [
+                    {}
+                  ]
+                },
+                {
+                  "relative_time_range": [
+                    {}
+                  ]
+                }
+              ],
+              "labels": {},
+              "notification_settings": [],
+              "record": []
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

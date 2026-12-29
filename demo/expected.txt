@@ -1,0 +1,28 @@
+Checkout latency would no longer catch: Database failover
+Replayed 2026-12-01 06:00 to 2026-12-15 00:00 UTC (13d 18h) against 5 incidents.
+
+shop / Checkout errors (changed)
+                                                 old              new
+  Incidents caught                               1 of 2           2 of 2
+  Pages                                          9                2
+  Pages outside incidents                        8                0
+  Pages for missing data                         0                0
+  2026-12-03 10:12 Payment provider outage       paged after 10m  paged after 3m
+  2026-12-06 14:00 Slow leak of failed payments  missed           paged after 39m
+
+shop / Checkout latency (changed)
+                                                  old             new
+  Incidents caught                                2 of 2          1 of 2
+  Pages                                           9               1
+  Pages outside incidents                         7               0
+  Pages for missing data                          0               0
+  2026-12-08 03:30 Database failover              paged after 5m  missed
+  2026-12-10 16:05 Slow checkout after a release  paged after 5m  paged after 15m
+
+shop / Email queue (changed)
+                                               old     new
+  Incidents caught                             0 of 1  1 of 1
+  Pages                                        0       1
+  Pages outside incidents                      0       0
+  Pages for missing data                       0       0
+  2026-12-12 22:40 Email worker out of memory  missed  paged after 12m
