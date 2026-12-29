@@ -126,7 +126,7 @@ def _headline(report):
     ]
     if problems:
         lines.append(f"{_count(len(problems), 'rule')} could not be replayed")
-    if not lines and report.incidents and report.rules:
+    if not lines and report.incidents and any(rule.old for rule in report.rules):
         lines.append("No incident is lost")
     return lines
 
@@ -190,8 +190,9 @@ def _arrow(old, new):
 def as_markdown(report):
     lines = ["### Alert backtest", ""]
     icon = "✅" if report.passed else "⚠️"
-    lines += [f"{icon} {_escape(line)}  " for line in _headline(report)]
-    lines += ["", _scope(report), ""]
+    for line in _headline(report):
+        lines += [f"{icon} {_escape(line)}", ""]
+    lines += [_scope(report), ""]
     replayed = [rule for rule in report.rules if not rule.problem]
     if replayed:
         lines.append("| Rule | " + " | ".join(ROWS.values()) + " |")

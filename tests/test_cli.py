@@ -142,7 +142,10 @@ class CommandLine(unittest.TestCase):
 
     def test_new_and_removed_rules(self):
         rules = [plan_rule("Errors", 3)]
-        self.assertRegex(self.run_tool(None, rules)[1], r"Incidents caught +- +2 of 2")
+        _, text, _ = self.run_tool(None, rules)
+        self.assertRegex(text, r"Incidents caught +- +2 of 2")
+        self.assertNotIn("No incident is lost", text)  # a new rule has nothing to lose
+        self.assertIn("No incident is lost", self.run_tool(rules, [plan_rule("Errors", 2)])[1])
         status, text, _ = self.run_tool(rules, None, "--check")
         self.assertEqual(status, 1)
         self.assertIn("Errors would no longer catch: Big outage, Small", text)
